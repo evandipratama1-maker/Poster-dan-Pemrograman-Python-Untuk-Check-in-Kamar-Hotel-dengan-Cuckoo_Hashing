@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hotel Cuckoo - Sistem Penempatan Kamar</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0E1B3D;--n2:#1B2F66;--gold:#C9A24B;--gl:#E8CE8A;--cream:#FBF6EA;--ink:#2A2F45;--mut:#6B6252;--line:#E6DCC0;--empty:#F6EFDC;--hit:#CDEBD3;--mv:#FFD3A3;--bad:#B3283C;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:#0E1B3D}
+body{margin:0;color:var(--ink);font-family:Lato,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;background-color:#0E1B3D;background-attachment:fixed;background-image:radial-gradient(ellipse at 50% -8%,rgba(255,226,150,.38),transparent 52%),repeating-linear-gradient(45deg,rgba(201,162,75,.08) 0 2px,transparent 2px 24px),repeating-linear-gradient(-45deg,rgba(201,162,75,.08) 0 2px,transparent 2px 24px),linear-gradient(180deg,#14264F,#0A1430)}
+body::before,body::after{content:"";position:fixed;top:0;bottom:0;width:min(6vw,52px);z-index:0;background:repeating-linear-gradient(90deg,#7A1F2B 0 9px,#561220 9px 18px);box-shadow:0 0 18px rgba(0,0,0,.6)}
+body::before{left:0;border-right:3px solid var(--gold)}body::after{right:0;border-left:3px solid var(--gold)}
+.hero{position:relative;z-index:1;text-align:center;padding:6px 16px 40px;color:#fff}
+.hero svg{filter:drop-shadow(0 0 10px rgba(255,230,150,.85))}
+.stars{color:var(--gold);letter-spacing:6px;font-size:15px}
+.hero h1{margin:2px 0 0;font-family:"Playfair Display",Georgia,serif;font-size:34px;color:var(--gl);text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.hero p{margin:4px auto 0;max-width:520px;font-size:14px;color:#E9E1CB}
+main{position:relative;z-index:1;max-width:900px;margin:-22px auto 0;padding:0 max(14px,calc(6vw + 8px))}
+.view{display:none}.view.on{display:block}
+.card{background:var(--cream);border:2px solid var(--gold);outline:1px solid rgba(201,162,75,.5);outline-offset:-7px;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+h2{font-family:"Playfair Display",Georgia,serif;font-size:20px;margin:0 0 10px;color:var(--navy)}h3{font-size:13px;margin:12px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.st{background:var(--cream);border:2px solid var(--gold);border-radius:12px;padding:8px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.st b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:22px;color:var(--navy)}.st span{font-size:12px;color:var(--mut)}
+.bar{height:10px;border-radius:6px;background:var(--empty);border:1px solid var(--gold);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2FA37A,#E8CE8A);transition:width .4s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.tile{border:2px dashed #D8C48C;background:var(--empty);color:var(--mut);border-radius:8px;padding:5px 2px;text-align:center;font-size:12px;min-height:50px;cursor:pointer}
+.tile b{display:block;font-size:11px;opacity:.75}.tile span{font-size:15px;font-weight:700}
+.tile.f{border:2px solid #8A6A1E;background:linear-gradient(180deg,#F1DDA0,#C9A24B);color:var(--navy)}
+#gB .tile.f{border-color:#0B3D2B;background:linear-gradient(180deg,#2FA37A,#0F5132);color:#fff}
+.tile.nw,.tile.ok{background:var(--hit)!important;color:var(--navy)!important;border:2px solid #2E8B57;animation:pop .5s}
+.tile.mv{background:var(--mv)!important;color:var(--navy)!important;border:2px solid #E58A20;animation:pop .5s}
+.tile.ck{outline:3px solid var(--bad)}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.lg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:6px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px;color:var(--navy)}
+input[type=text],input[type=number],input[type=search]{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border:2px solid var(--gold);border-radius:8px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit}.b{min-height:44px;padding:0 16px;font-weight:700;border:1px solid #8A6A1E;border-radius:8px;background:linear-gradient(180deg,#F1DDA0,#C9A24B);color:var(--navy);cursor:pointer;box-shadow:0 3px 0 #8A6A1E}
+.b.g{background:transparent;color:var(--navy);border:2px solid var(--gold);box-shadow:none}.b.y{background:linear-gradient(180deg,var(--n2),var(--navy));color:var(--gl);border-color:var(--navy)}.b.r{background:linear-gradient(180deg,#B3283C,#7A1F2B);color:#fff;border-color:#561220;box-shadow:0 3px 0 #561220}.b:disabled{opacity:.5}
+.pv{margin-top:10px;font-size:14px;background:var(--empty);border-radius:8px;padding:10px;border:1px solid var(--line)}
+.ob{border:2px solid var(--bad);background:#FFF4F2;border-radius:10px;padding:12px;margin-top:12px}.ob[hidden]{display:none}
+.det{margin-top:10px;font-size:14px;min-height:20px}
+ol.l{margin:0;padding-left:20px;font-size:13.5px;color:var(--mut)}ol.l li{margin-bottom:3px}
+.gi{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}.gi:last-child{border:0}.gi div{flex:1}.gi b{color:var(--navy)}.gi small{color:var(--mut);display:block}
+.gi .b{min-height:36px;padding:0 10px;font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,var(--n2),var(--navy));border-top:3px solid var(--gold);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav a{flex:1;text-align:center;padding:13px 0;text-decoration:none;color:#C9C2AA;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase}nav a.on{color:var(--gl);box-shadow:inset 0 3px var(--gold)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--navy);color:var(--gl);border:2px solid var(--gold);padding:10px 16px;border-radius:10px;font-size:14px;max-width:86%;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;text-align:center}#toast.on{opacity:1}
+.tg{font-family:ui-monospace,Menlo,monospace;background:var(--empty);padding:1px 6px;border-radius:5px;font-size:13px}
+p{margin:0 0 8px}
+.kcw{position:fixed;inset:0;background:rgba(5,10,28,.78);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}.kcw[hidden]{display:none}
+.kc{width:min(340px,100%);border-radius:16px;background:linear-gradient(135deg,#F6E3A6,#C9A24B 55%,#9A7523);border:2px solid #fff6;box-shadow:0 20px 50px rgba(0,0,0,.6);color:var(--navy);overflow:hidden;animation:drop .6s}
+@keyframes drop{from{transform:translateY(-60px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.kc .mag{height:34px;background:#1a1a2a;margin:18px 0 14px}.kc .in{padding:0 20px 18px}.kc small{letter-spacing:3px;font-weight:700;font-size:11px}.kc .rm{font-family:"Playfair Display",Georgia,serif;font-size:58px;font-weight:800;line-height:1}.kc .nm{font-size:17px;font-weight:700}.kc .ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px}
+</style>
+</head>
+<body>
+<header class="hero"><svg viewBox="0 0 160 80" width="150" aria-hidden="true"><path d="M80 0v16" stroke="#C9A24B" stroke-width="2"/><circle cx="80" cy="18" r="6" fill="#E8CE8A"/><path d="M38 40q42 30 84 0" stroke="#E8CE8A" stroke-width="3" fill="none"/><path d="M16 54q64 38 128 0" stroke="#C9A24B" stroke-width="3" fill="none"/><g fill="#FFF3C4"><circle cx="38" cy="40" r="4"/><circle cx="60" cy="52" r="4"/><circle cx="80" cy="56" r="4"/><circle cx="100" cy="52" r="4"/><circle cx="122" cy="40" r="4"/><circle cx="16" cy="54" r="4"/><circle cx="144" cy="54" r="4"/><circle cx="40" cy="68" r="4"/><circle cx="80" cy="76" r="4"/><circle cx="120" cy="68" r="4"/></g></svg><div class="stars">★★★★★</div><h1>Hotel Cuckoo</h1><p>Sistem penempatan kamar dengan metode cuckoo hashing: dua fungsi hash, dua sayap, paling banyak dua pemeriksaan.</p></header>
+<main>
+<section id="v-denah" class="view">
+<div class="stats" id="stats"></div>
+<div class="card"><h2>Denah kamar</h2><div class="bar"><i id="occ"></i></div>
+<div class="lg"><span><i style="background:var(--empty);border:1px dashed var(--mut)"></i>kosong</span><span><i style="background:var(--acc)"></i>terisi</span><span><i style="background:var(--hit)"></i>baru / ditemukan</span><span><i style="background:var(--mv)"></i>dipindah</span></div>
+<h3>Sayap A (h1 = k mod M)</h3><div class="grid" id="gA"></div>
+<h3>Sayap B (h2 = (k div M) mod M)</h3><div class="grid" id="gB"></div>
+<div class="det" id="det">Ketuk kamar untuk melihat detail.</div></div>
+<div class="card"><h2>Riwayat aktivitas</h2><ol class="l" id="log"></ol></div>
+</section>
+<section id="v-checkin" class="view">
+<div class="card"><h2>Check-in tamu</h2>
+<label for="nm">Nama tamu</label><input id="nm" type="text" maxlength="24" aria-label="Nama tamu">
+<label for="kd">Kode reservasi (0-9999)</label><input id="kd" type="number" inputmode="numeric" min="0" max="9999" aria-label="Kode reservasi">
+<div class="pv" id="pv">Masukkan kode reservasi untuk menampilkan dua pilihan kamar bagi tamu tersebut.</div>
+<label style="display:flex;gap:8px;align-items:center"><input id="anim" type="checkbox" checked> Animasi langkah demi langkah</label>
+<div class="row"><button class="b" id="ci">Check-in</button><button class="b y" id="rk">Acak kode</button></div>
+<div class="ob" id="ob" hidden><b>Overbooking!</b> <span id="obt"></span><div class="row"><button class="b r" id="rh">Rehash (perbesar tabel)</button><button class="b g" id="cx">Batalkan</button></div></div></div>
+<div class="card"><h2>Data cepat</h2><div class="row"><button class="b g" id="r5">+5 tamu acak</button><button class="b g" id="dm">Muat contoh</button><button class="b g" id="od">Demo overbooking</button><button class="b g" id="cl">Kosongkan</button></div></div>
+</section>
+<section id="v-tamu" class="view">
+<div class="card"><h2>Cari tamu</h2><label for="q">Kode atau nama tamu</label><input id="q" type="search"><div class="row"><button class="b" id="fd">Cari lokasi</button></div><div class="pv" id="fr">Masukkan kode lengkap lalu tekan Cari lokasi untuk melihat jumlah pemeriksaan.</div></div>
+<div class="card"><h2>Daftar tamu <span id="cnt" style="font-weight:400;color:var(--mut)"></span></h2><div id="gl"></div></div>
+</section>
+<section id="v-info" class="view">
+<div class="card"><h2>Apa itu cuckoo hashing?</h2><p>Setiap tamu memiliki <b>dua pilihan kamar</b>: satu di Sayap A dan satu di Sayap B. Apabila kamar pilihan pertama sudah terisi, tamu lama <b>dipindahkan ke kamar pilihan keduanya</b>, seperti burung cuckoo yang mendorong telur lain keluar dari sarang.</p>
+<p><span class="tg">h1(k) = k mod M</span><br><span class="tg">h2(k) = (k div M) mod M</span></p></div>
+<div class="card"><h2>Istilah hotel dan algoritma</h2><ol class="l"><li><b>Check-in</b> = insert: coba kamar h1 di Sayap A.</li><li><b>Pindah kamar</b> = tamu lama dipindah ke kamar h2 (atau h1) di sayap lawan.</li><li><b>Overbooking</b> = perpindahan berputar tanpa ujung (siklus), melebihi batas 8 langkah.</li><li><b>Rehash</b> = tabel diperbesar ke bilangan prima berikutnya (13, 17, 23, 29, 37, 47) lalu semua tamu dimasukkan ulang.</li><li><b>Cari tamu</b> = lookup: periksa A[h1(k)] lalu B[h2(k)], paling banyak 2 pemeriksaan.</li></ol></div>
+<div class="card"><h2>Kelebihan dan kekurangan</h2><p>Kelebihan: pencarian selalu O(1) dengan 2 pemeriksaan, tanpa rantai. Kekurangan: penyisipan kadang memindahkan banyak tamu, dan bila tabel terlalu penuh bisa terjadi siklus sehingga perlu rehash.</p></div>
+</section>
+</main>
+<nav><a href="#denah" data-v="denah">Denah</a><a href="#checkin" data-v="checkin">Resepsionis</a><a href="#tamu" data-v="tamu">Tamu</a><a href="#info" data-v="info">Belajar</a></nav>
+<div id="toast" role="status"></div>
+<div class="kcw" id="kcw" hidden><div class="kc" role="dialog" aria-label="Kartu kunci kamar"><div class="in" style="padding-top:16px"><small>HOTEL CUCKOO  ★★★★★</small></div><div class="mag"></div><div class="in"><small>KARTU KUNCI KAMAR</small><div class="rm" id="kr"></div><div class="nm" id="kn"></div><div class="ft"><span id="ks"></span><button class="b y" id="kx">Tutup</button></div></div></div></div>
+<script>
+var LIM=8,PR=[13,17,23,29,37,47],S,busy=false,hl={},pend=null;
+var NM=["Andi","Budi","Citra","Dewi","Eko","Fitri","Gita","Hadi","Indah","Joko","Kiki","Lina","Maya","Nanda","Omar","Putri","Rafi","Sari","Tono","Umi"];
+function $(i){return document.getElementById(i)}
+function mk(M){var a=[],b=[];for(var i=0;i<M;i++){a.push(null);b.push(null)}return{M:M,T:[a,b],nm:{},st:{ci:0,mv:0,ob:0,rh:0},log:[]}}
+function h(w,k){return w===0?k%S.M:Math.floor(k/S.M)%S.M}
+function rn(w,i){return"AB".charAt(w)+(101+i)}
+function sleep(t){return new Promise(function(r){setTimeout(r,t)})}
+function lg(t){S.log.unshift(t);if(S.log.length>40)S.log.pop()}
+var tt;function toast(t){var e=$("toast");e.textContent=t;e.className="on";clearTimeout(tt);tt=setTimeout(function(){e.className=""},2800)}
+function save(){try{localStorage.setItem("hc1",JSON.stringify(S))}catch(e){}}
+function find(k){for(var w=0;w<2;w++){if(S.T[w][h(w,k)]===k)return{w:w,i:h(w,k),n:w+1}}return null}
+function plan(T,k,lim){var st=[],cur=k,w=0;for(var s=0;s<lim;s++){var i=h(w,cur),o=T[w][i];T[w][i]=cur;st.push({w:w,i:i,c:cur,o:o});if(o===null)return{s:st,ok:true};cur=o;w^=1}return{s:st,ok:false}}
+function cnt(){var n=0;S.T[0].concat(S.T[1]).forEach(function(c){if(c!==null)n++});return n}
+async function checkIn(k,name,quiet){
+ if(find(k)){if(!quiet)toast("Kode "+k+" sudah check-in.");return 0}
+ var cp=S.T.map(function(t){return t.slice()}),snap=S.T.map(function(t){return t.slice()}),p=plan(cp,k,LIM),anim=!quiet&&$("anim").checked;
+ busy=true;
+ for(var n=0;n<p.s.length;n++){var x=p.s[n];S.T[x.w][x.i]=x.c;
+  if(anim){hl={};hl[x.w+"-"+x.i]=n===0?"nw":"mv";render();toast(n===0?"Tamu "+x.c+" mencoba "+rn(x.w,x.i)+(x.o===null?": kosong":": terisi "+x.o):"Tamu "+x.c+" pindah ke "+rn(x.w,x.i)+(x.o===null?": kosong":": terisi "+x.o));await sleep(750)}}
+ busy=false;
+ if(p.ok){S.nm[k]=name||"Tamu";S.st.ci++;S.st.mv+=p.s.length-1;var mv=p.s.slice(1).map(function(x){return x.c+" ke "+rn(x.w,x.i)});
+  lg("Check-in "+k+" ("+S.nm[k]+") di "+rn(p.s[0].w,p.s[0].i)+(mv.length?". Pindah: "+mv.join(", "):""));
+  hl={};hl[p.s[0].w+"-"+p.s[0].i]="nw";p.s.slice(1).forEach(function(x){hl[x.w+"-"+x.i]="mv"});save();render();if(!quiet){toast("Check-in "+k+" berhasil"+(mv.length?", "+mv.length+" tamu dipindah":""));showKey(k,p.s[0].w,p.s[0].i);ding()}return 1}
+ S.T=snap;S.st.ob++;lg("Overbooking saat check-in "+k+": perpindahan melebihi "+LIM+" langkah");pend={k:k,name:name||"Tamu"};hl={};save();render();
+ if(!quiet){$("ob").hidden=false;$("obt").textContent="Check-in "+k+" berputar tanpa ujung (siklus). Perbesar tabel dengan rehash?";location.hash="#checkin"}return-1}
+function doRehash(){
+ var codes=[];S.T[0].concat(S.T[1]).forEach(function(c){if(c!==null)codes.push(c)});if(pend)codes.push(pend.k);
+ var old=S,ok=false;S=null;
+ for(var q=0;q<PR.length&&!ok;q++){if(PR[q]<=old.M)continue;S=mk(PR[q]);S.nm=old.nm;S.st=old.st;S.log=old.log;ok=codes.every(function(c){return plan(S.T,c,16).ok});if(!ok)S=null}
+ if(!ok){S=old;toast("Rehash gagal: ukuran tabel maksimum tercapai.");return}
+ if(pend){S.nm[pend.k]=pend.name;S.st.ci++}pend=null;S.st.rh++;lg("Rehash: ukuran tabel menjadi "+S.M+" kamar per sayap");$("ob").hidden=true;hl={};save();render();toast("Rehash berhasil: "+S.M+" kamar per sayap")}
+function checkOut(k){var f=find(k);if(!f)return;S.T[f.w][f.i]=null;lg("Check-out "+k+" ("+S.nm[k]+") dari "+rn(f.w,f.i));delete S.nm[k];hl={};save();render();toast("Check-out "+k+" selesai")}
+async function seed(list){S=mk(13);for(var i=0;i<list.length;i++)await checkIn(list[i],NM[i%NM.length],true);S.log=[];lg("Data contoh dimuat");S.st={ci:S.st.ci,mv:S.st.mv,ob:0,rh:0};hl={};pend=null;$("ob").hidden=true;save();render()}
+function rnd(){var k;do{k=1000+Math.floor(Math.random()*9000)}while(find(k));return k}
+function setT(id,t){$(id).textContent=t}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function render(){
+ var n=cnt(),cap=2*S.M,st=$("stats");st.textContent="";
+ [[n+"/"+cap,"Kamar terisi"],[(n/cap).toFixed(2),"Faktor beban"],[S.M,"Kamar per sayap"],[S.st.ci,"Check-in"],[S.st.mv,"Perpindahan"],[S.st.ob+" / "+S.st.rh,"Overbooking / rehash"]].forEach(function(a){var d=el("div","st");d.appendChild(el("b","",a[0]));d.appendChild(el("span","",a[1]));st.appendChild(d)});
+ $("occ").style.width=(n/cap*100)+"%";
+ [["gA",0],["gB",1]].forEach(function(g){var b=$(g[0]);b.textContent="";S.T[g[1]].forEach(function(c,i){var t=el("button","tile"+(c!==null?" f":"")+(hl[g[1]+"-"+i]?" "+hl[g[1]+"-"+i]:""));t.appendChild(el("b","",rn(g[1],i)));t.appendChild(el("span","",c!==null?c:"-"));t.onclick=function(){detail(g[1],i)};b.appendChild(t)})});
+ var l=$("log");l.textContent="";if(!S.log.length)l.appendChild(el("li","","Belum ada aktivitas."));S.log.slice(0,10).forEach(function(x){l.appendChild(el("li","",x))});
+ guests();preview()}
+function detail(w,i){var c=S.T[w][i],d=$("det");d.textContent="";
+ if(c===null){d.textContent="Kamar "+rn(w,i)+" kosong.";return}
+ d.appendChild(el("p","","Kamar "+rn(w,i)+" dihuni "+S.nm[c]+" (kode "+c+"). Pilihan kamar: "+rn(0,h(0,c))+" (h1) dan "+rn(1,h(1,c))+" (h2). Saat ini di Sayap "+"AB".charAt(w)+"."));
+ var b=el("button","b r","Check-out");b.onclick=function(){checkOut(c);d.textContent="Ketuk kamar untuk melihat detail."};d.appendChild(b)}
+function guests(){var g=$("gl"),f=$("q").value.trim().toLowerCase();g.textContent="";var all=[];
+ for(var w=0;w<2;w++)S.T[w].forEach(function(c,i){if(c!==null)all.push({c:c,w:w,i:i})});
+ all.sort(function(a,b){return a.c-b.c});
+ var sh=all.filter(function(x){return!f||String(x.c).indexOf(f)>-1||S.nm[x.c].toLowerCase().indexOf(f)>-1});
+ setT("cnt","("+sh.length+" tamu)");if(!sh.length)g.appendChild(el("p","","Tidak ada tamu."));
+ sh.forEach(function(x){var r=el("div","gi"),d=el("div");d.appendChild(el("b","",S.nm[x.c]+" - "+x.c));d.appendChild(el("small","","Kamar "+rn(x.w,x.i)+" | pilihan kamar: "+rn(0,h(0,x.c))+", "+rn(1,h(1,x.c))));r.appendChild(d);
+  var a=el("button","b g","Lokasi");a.onclick=function(){hl={};hl[x.w+"-"+x.i]="ok";render();location.hash="#denah";detail(x.w,x.i)};
+  var o=el("button","b r","Check-out");o.onclick=function(){checkOut(x.c)};r.appendChild(a);r.appendChild(o);g.appendChild(r)})}
+function preview(){var v=$("kd").value,p=$("pv");if(v===""||+v<0||+v>9999){p.textContent="Masukkan kode reservasi untuk menampilkan dua pilihan kamar bagi tamu tersebut.";return}
+ var k=+v,a=S.T[0][h(0,k)],b=S.T[1][h(1,k)];p.textContent="h1("+k+") = "+h(0,k)+" -> "+rn(0,h(0,k))+(a===null?" (kosong)":" (terisi "+a+")")+"  |  h2("+k+") = "+h(1,k)+" -> "+rn(1,h(1,k))+(b===null?" (kosong)":" (terisi "+b+")")}
+function showKey(k,w,i){$("kr").textContent=rn(w,i);$("kn").textContent=S.nm[k]+" (kode "+k+")";$("ks").textContent="Sayap "+"AB".charAt(w);$("kcw").hidden=false}
+function ding(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=1318;g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+1.1);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+1.1)}catch(e){}}
+function route(){var v=(location.hash||"#denah").slice(1);if(!$("v-"+v))v="denah";document.querySelectorAll(".view").forEach(function(e){e.classList.toggle("on",e.id==="v-"+v)});document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.dataset.v===v)});window.scrollTo(0,0)}
+$("ci").onclick=async function(){if(busy)return;var v=$("kd").value;if(v===""||+v<0||+v>9999||v.indexOf(".")>-1){toast("Masukkan kode bulat 0-9999.");return}
+ $("ob").hidden=true;pend=null;var r=await checkIn(+v,$("nm").value.trim());if(r===1){$("nm").value="";$("kd").value=""}};
+$("rk").onclick=function(){$("kd").value=rnd();$("nm").value=NM[Math.floor(Math.random()*NM.length)];preview()};
+$("kd").oninput=preview;$("q").oninput=guests;
+$("fd").onclick=function(){var v=$("q").value.trim(),r=$("fr");if(!/^\d{1,4}$/.test(v)){r.textContent="Untuk melihat jumlah pemeriksaan, masukkan kode angka (0-9999).";return}
+ var k=+v,f=find(k);hl={};hl[0+"-"+h(0,k)]="ck";hl[1+"-"+h(1,k)]="ck";
+ if(f){hl={};hl[f.w+"-"+f.i]="ok";r.textContent="Kode "+k+" ("+S.nm[k]+") ditemukan di kamar "+rn(f.w,f.i)+" setelah "+f.n+" pemeriksaan."}
+ else r.textContent="Kode "+k+" tidak ditemukan setelah 2 pemeriksaan: "+rn(0,h(0,k))+" dan "+rn(1,h(1,k))+".";render()};
+$("rh").onclick=doRehash;$("cx").onclick=function(){pend=null;$("ob").hidden=true};
+$("r5").onclick=async function(){if(busy)return;for(var i=0;i<5;i++){var r=await checkIn(rnd(),NM[Math.floor(Math.random()*NM.length)],true);if(r===-1){$("ob").hidden=false;$("obt").textContent="Overbooking pada tamu acak. Perbesar tabel dengan rehash?";break}}toast("Tamu acak ditambahkan");render()};
+$("dm").onclick=function(){if(!busy)seed([1021,1034,2047,1008,3055,4112]).then(function(){toast("Contoh dimuat")})};
+$("od").onclick=function(){if(busy)return;seed([1021,1190]).then(function(){$("kd").value="";$("nm").value="";return checkIn(1359,"Tamu ke-3")})};
+$("cl").onclick=function(){if(busy)return;S=mk(S.M);lg("Hotel dikosongkan");hl={};pend=null;$("ob").hidden=true;save();render();toast("Hotel dikosongkan")};
+$("kx").onclick=function(){$("kcw").hidden=true};$("kcw").onclick=function(e){if(e.target===this)this.hidden=true};
+window.addEventListener("hashchange",route);
+(function(){try{var j=localStorage.getItem("hc1");if(j){S=JSON.parse(j);if(!S||!S.T||S.T[0].length!==S.M)S=null}}catch(e){S=null}
+ if(S){route();render()}else{seed([1021,1034,2047,1008,3055,4112]).then(route)}})();
+</script>
+</body>
+</html>
