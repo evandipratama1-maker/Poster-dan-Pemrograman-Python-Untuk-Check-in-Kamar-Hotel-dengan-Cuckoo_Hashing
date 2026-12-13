@@ -1,2 +1,2 @@
 Link Web Aplikasi Untuk Project Cuckoo Hashing Perhotelan
-https://claude.ai/artifact/Wbnx9sjsXEcqBhNsKeudbm
+https://bit.ly/4jODbxg
